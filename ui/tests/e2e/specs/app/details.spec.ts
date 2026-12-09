@@ -38,7 +38,7 @@ test.describe("App Details Page", () => {
     await expect(screenshots.locator("img").first()).toHaveAttribute("alt", "Mock screenshot.");
   });
 
-  test("shows a placeholder box before screenshots load and clears it once loaded", async ({ page }) => {
+  test("reserves a placeholder box before screenshots load and uses natural aspect ratio once loaded", async ({ page }) => {
     let releaseImages!: () => void;
     const imagesHeld = new Promise<void>((resolve) => {
       releaseImages = resolve;
@@ -51,9 +51,8 @@ test.describe("App Details Page", () => {
     });
 
     await page.goto(`./app/${targetApp}`);
-    const screenshots = page.getByTestId("app-screenshots");
-    const firstImg = screenshots.locator("img").first();
-    await expect(firstImg).toHaveClass(/screenshot-loading/);
+    const firstImg = page.getByTestId("app-screenshots").locator("img").first();
+    await expect(firstImg).toBeVisible();
 
     const loadingBox = await firstImg.boundingBox();
     expect(loadingBox).not.toBeNull();
@@ -62,21 +61,10 @@ test.describe("App Details Page", () => {
 
     releaseImages();
 
-    await expect(firstImg).not.toHaveClass(/screenshot-loading/);
-    await expect(firstImg).not.toHaveClass(/screenshot-failed/);
-
+    await expect.poll(async () => (await firstImg.boundingBox())?.width).toBe(121);
     const loadedBox = await firstImg.boundingBox();
     expect(loadedBox).not.toBeNull();
     expect(loadedBox!.height).toBe(240);
-    expect(loadedBox!.width).toBe(121);
-
-    // Opening and closing the modal preserves the loaded state.
-    await screenshots.locator("a").first().click();
-    const modal = page.getByTestId("screenshot-modal");
-    await expect(modal).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(modal).toBeHidden();
-    await expect(firstImg).not.toHaveClass(/screenshot-loading/);
   });
 
   test("makes each screenshot as wide as its image", async ({ page }) => {

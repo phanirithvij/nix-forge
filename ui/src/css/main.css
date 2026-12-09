@@ -291,60 +291,23 @@ highlightjs-code pre {
 .screenshots img {
   display: block;
   height: 240px;
+  aspect-ratio: auto 4 / 3;
   max-width: 100%;
   object-fit: cover;
   object-position: top left;
-}
-
-/* Show a silver skeleton placeholder instead of a collapsed vertical bar before a screenshot loads. */
-.screenshots img.screenshot-loading,
-.screenshots img.screenshot-failed {
-  width: 320px;
+  background-color: #d8dce0;
   color: transparent; /* Hide alt text before image loads on firefox */
   font-size: 0;
 }
 
-.screenshots img.screenshot-loading {
-  --screenshot-skeleton-base: #dee2e6;
-  --screenshot-skeleton-highlight: #f1f3f5;
-  background: linear-gradient(
-    90deg,
-    var(--screenshot-skeleton-base) 25%,
-    var(--screenshot-skeleton-highlight) 50%,
-    var(--screenshot-skeleton-base) 75%
-  );
-  background-size: 200% 100%;
-}
-
-[data-bs-theme="dark"] .screenshots img.screenshot-loading {
-  --screenshot-skeleton-base: #2b3035;
-  --screenshot-skeleton-highlight: #383e45;
+[data-bs-theme="dark"] .screenshots img {
+  background-color: #343a40;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-bs-theme="light"]) .screenshots img.screenshot-loading {
-    --screenshot-skeleton-base: #2b3035;
-    --screenshot-skeleton-highlight: #383e45;
+  :root:not([data-bs-theme="light"]) .screenshots img {
+    background-color: #343a40;
   }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .screenshots img.screenshot-loading {
-    animation: screenshot-shimmer 1.5s ease-in-out infinite;
-  }
-}
-
-@keyframes screenshot-shimmer {
-  0% {
-    background-position: 200% 0;
-  }
-  100% {
-    background-position: -200% 0;
-  }
-}
-
-.screenshots img.screenshot-failed {
-  background-color: var(--bs-secondary-bg);
 }
 
 /* The caption does not make the screenshot wider than its image, thus a narrow image has no gap at its side. */

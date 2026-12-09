@@ -46,18 +46,6 @@ updateRouteApp route =
 
                                 Nothing ->
                                     app |> listAppRuntimeAvailable |> List.head
-
-                        screenshotStatuses =
-                            case model.model_page of
-                                Page_App oldPageApp ->
-                                    if oldPageApp.pageApp_app.app_name == app.app_name then
-                                        oldPageApp.pageApp_screenshotStatuses
-
-                                    else
-                                        Dict.empty
-
-                                _ ->
-                                    Dict.empty
                       in
                       case requestedAppRuntime of
                         Nothing ->
@@ -67,7 +55,6 @@ updateRouteApp route =
                                         { pageApp_route = { route | routeApp_runShown = False }
                                         , pageApp_app = app
                                         , pageApp_runtime = Nothing
-                                        , pageApp_screenshotStatuses = screenshotStatuses
                                         }
                                 , model_errors =
                                     if route.routeApp_runShown then
@@ -85,7 +72,6 @@ updateRouteApp route =
                                             { pageApp_route = route
                                             , pageApp_app = app
                                             , pageApp_runtime = Just selectedAppRuntime
-                                            , pageApp_screenshotStatuses = screenshotStatuses
                                             }
                                 }
 
@@ -96,7 +82,6 @@ updateRouteApp route =
                                             { pageApp_route = { route | routeApp_runShown = False }
                                             , pageApp_app = app
                                             , pageApp_runtime = Just selectedAppRuntime
-                                            , pageApp_screenshotStatuses = screenshotStatuses
                                             }
                                     , model_errors = [ Error_App (ErrorApp_NoSuchRuntime app.app_name selectedAppRuntime) ]
                                 }
