@@ -1,5 +1,6 @@
 module Main.Model.Page exposing (..)
 
+import Dict exposing (Dict)
 import List.Extra as List
 import Main.Config exposing (..)
 import Main.Config.App exposing (..)
@@ -41,12 +42,19 @@ isPageSearch page =
             True
 
 
+type ScreenshotStatus
+    = ScreenshotLoading
+    | ScreenshotLoaded
+    | ScreenshotFailed
+
+
 type alias PageApp =
     { pageApp_route : RouteApp
     , pageApp_app : App
 
     -- `Nothing` means that the `App` provides no `AppRuntime` at all.
     , pageApp_runtime : Maybe AppRuntime
+    , pageApp_screenshotStatuses : Dict Int ScreenshotStatus
     }
 
 

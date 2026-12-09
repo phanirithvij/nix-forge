@@ -38,6 +38,47 @@ test.describe("App Details Page", () => {
     await expect(screenshots.locator("img").first()).toHaveAttribute("alt", "Mock screenshot.");
   });
 
+  test("shows a placeholder box before screenshots load and clears it once loaded", async ({ page }) => {
+    let releaseImages!: () => void;
+    const imagesHeld = new Promise<void>((resolve) => {
+      releaseImages = resolve;
+    });
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="200"><rect width="100" height="200" fill="#0d6efd"/></svg>';
+
+    await page.route("**/screenshots/*-thumb.webp", async (route) => {
+      await imagesHeld;
+      await route.fulfill({ status: 200, contentType: "image/svg+xml", body: svg });
+    });
+
+    await page.goto(`./app/${targetApp}`);
+    const screenshots = page.getByTestId("app-screenshots");
+    const firstImg = screenshots.locator("img").first();
+    await expect(firstImg).toHaveClass(/screenshot-loading/);
+
+    const loadingBox = await firstImg.boundingBox();
+    expect(loadingBox).not.toBeNull();
+    expect(loadingBox!.height).toBe(240);
+    expect(loadingBox!.width).toBeGreaterThanOrEqual(200);
+
+    releaseImages();
+
+    await expect(firstImg).not.toHaveClass(/screenshot-loading/);
+    await expect(firstImg).not.toHaveClass(/screenshot-failed/);
+
+    const loadedBox = await firstImg.boundingBox();
+    expect(loadedBox).not.toBeNull();
+    expect(loadedBox!.height).toBe(240);
+    expect(loadedBox!.width).toBe(121);
+
+    // Opening and closing the modal preserves the loaded state.
+    await screenshots.locator("a").first().click();
+    const modal = page.getByTestId("screenshot-modal");
+    await expect(modal).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(modal).toBeHidden();
+    await expect(firstImg).not.toHaveClass(/screenshot-loading/);
+  });
+
   test("makes each screenshot as wide as its image", async ({ page }) => {
     const row = page.getByTestId("app-screenshots");
     // The mock screenshots are empty files. Make each image narrower than its caption.

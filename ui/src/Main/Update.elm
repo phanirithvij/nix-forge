@@ -358,6 +358,23 @@ update upd modelInit =
             , scrollRow { id = rowId, direction = direction }
             )
 
+        Update_ScreenshotStatus index status ->
+            case model.model_page of
+                Page_App pageApp ->
+                    ( { model
+                        | model_page =
+                            Page_App
+                                { pageApp
+                                    | pageApp_screenshotStatuses =
+                                        Dict.insert index status pageApp.pageApp_screenshotStatuses
+                                }
+                      }
+                    , Cmd.none
+                    )
+
+                _ ->
+                    ( model, Cmd.none )
+
         Update_Config res ->
             case res of
                 Ok config ->

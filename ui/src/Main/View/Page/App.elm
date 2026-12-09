@@ -2,8 +2,9 @@ module Main.View.Page.App exposing (..)
 
 import Dict
 import Html exposing (Html, a, button, div, figcaption, figure, h2, h4, h5, h6, hr, img, li, p, small, span, text, ul)
-import Html.Attributes exposing (alt, attribute, class, href, id, rel, src, style, tabindex, target, title, type_)
-import Html.Events exposing (custom, stopPropagationOn)
+import Html.Attributes exposing (alt, attribute, class, classList, href, id, rel, src, style, tabindex, target, title, type_)
+import Html.Events exposing (custom, on, stopPropagationOn)
+import Html.Keyed as Keyed
 import Json.Decode as Decode
 import Main.Config exposing (..)
 import Main.Config.App exposing (..)
@@ -273,14 +274,20 @@ viewPageAppScreenshots pageApp =
             [ hr [] []
             , div [ class "d-flex align-items-center gap-2" ]
                 (scrollButtons -1 "Show the previous screenshots" iconChevronLeft
-                    ++ div
+                    ++ Keyed.node "div"
                         [ id rowId
                         , class "screenshots d-flex gap-3 overflow-auto pb-2"
                         , attribute "data-testid" "app-screenshots"
                         ]
                         (List.indexedMap
                             (\index screenshot ->
-                                figure [ class "screenshot flex-shrink-0 mb-0" ]
+                                let
+                                    status =
+                                        Dict.get index pageApp.pageApp_screenshotStatuses
+                                            |> Maybe.withDefault ScreenshotLoading
+                                in
+                                ( name ++ "-" ++ String.fromInt index
+                                , figure [ class "screenshot flex-shrink-0 mb-0" ]
                                     [ a
                                         [ href (getAppScreenshotPath name index)
                                         , onPlainClick (Update_RouteWithoutHistory (Route_App { routeApp | routeApp_screenshotShown = Just index }))
@@ -289,7 +296,13 @@ viewPageAppScreenshots pageApp =
                                             [ src (getAppScreenshotThumbnailPath name index)
                                             , alt screenshot.appScreenshot_caption
                                             , attribute "loading" "lazy"
-                                            , class "rounded border"
+                                            , classList
+                                                [ ( "rounded border", True )
+                                                , ( "screenshot-loading", status == ScreenshotLoading )
+                                                , ( "screenshot-failed", status == ScreenshotFailed )
+                                                ]
+                                            , on "load" (Decode.succeed (Update_ScreenshotStatus index ScreenshotLoaded))
+                                            , on "error" (Decode.succeed (Update_ScreenshotStatus index ScreenshotFailed))
                                             ]
                                             []
                                         ]
@@ -300,6 +313,7 @@ viewPageAppScreenshots pageApp =
                                         figcaption [ class "small text-body-secondary mt-1" ]
                                             [ text screenshot.appScreenshot_caption ]
                                     ]
+                                )
                             )
                             screenshots
                         )
